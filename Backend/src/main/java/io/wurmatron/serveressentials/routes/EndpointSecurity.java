@@ -124,8 +124,12 @@ public class EndpointSecurity {
       if (pepper.exists()) {
         EncryptionUtils.pepper = Files.readFirstLine(pepper, Charset.defaultCharset());
       } else {
-        String newPepper = generateToken(32);
-        FileUtils.write(pepper, newPepper);
+        if(System.getenv("SE_PEPPER") != null &&!System.getenv("SE_PEPPER").isEmpty()) {
+          EncryptionUtils.pepper = System.getenv("SE_PEPPER");
+        } else {
+          String newPepper = generateToken(32);
+          FileUtils.write(pepper, newPepper);
+        }
       }
     } catch (Exception e) {
       e.printStackTrace();

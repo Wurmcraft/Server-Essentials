@@ -9,6 +9,8 @@ import static io.wurmatron.serveressentials.ServerEssentialsRest.LOG;
 import static io.wurmatron.serveressentials.ServerEssentialsRest.SAVE_DIR;
 
 import io.wurmatron.serveressentials.config.*;
+
+import java.io.Console;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -33,11 +35,11 @@ public class ConfigLoader {
       config = readConfigFromTOML(toml);
       if (config != null) {
         LOG.info("Loaded Config file '{}'", configFile.getAbsolutePath());
-        if(!System.getProperty("DB_PASSWORD").isEmpty()) {
+        if(System.getProperty("DB_PASSWORD") != null &&!System.getProperty("DB_PASSWORD").isEmpty()) {
           config.database.password = System.getProperty("DB_PASSWORD");
           LOG.info("Loaded database password from Env Variable (Config is ignored)");
         }
-        if(!System.getProperty("BOT_TOKEN").isEmpty()) {
+        if(System.getProperty("BOT_TOKEN") != null &&!System.getProperty("BOT_TOKEN").isEmpty()) {
           config.database.password = System.getProperty("BOT_TOKEN");
           LOG.info("Loaded discord bot token from Env Variable (Config is ignored)");
         }
@@ -80,11 +82,11 @@ public class ConfigLoader {
             "New installation detected, if not, copy the config.toml and /internal from your previous installation.");
     System.out.println();
     System.out.println("- General Setup");
-    config.server.host = askQuestion("IP used to host the API from", "localhost");
+    config.server.host = askQuestion("IP used to host the API from", "localhost", false);
     boolean set = false;
     while (!set) {
       try {
-        config.server.port = Integer.parseInt(askQuestion("Port to run the API on", "8080"));
+        config.server.port = Integer.parseInt(askQuestion("Port to run the API on", "8080", false));
         set = true;
       } catch (NumberFormatException e) {
         System.out.println("Invalid Port, Must be a number!");
@@ -93,13 +95,13 @@ public class ConfigLoader {
     // Configure database part of config
     System.out.println();
     System.out.println("- Database Setup");
-    config.database.connector = askQuestion("What type of database 'postgresql', 'mysql'", "mysql");
+    config.database.connector = askQuestion("What type of database 'postgresql', 'mysql'", "mysql", false);
     config.database.host =
             askQuestion(
                     "IP / domain to connect to the {NAME} database"
                             .replaceAll(
                                     "\\{NAME}", config.database.connector.equals("mysql") ? "mysql" : "postgres"),
-                    "localhost");
+                    "localhost", false);
     set = false;
     while (!set) {
       try {
@@ -107,42 +109,53 @@ public class ConfigLoader {
                 Integer.parseInt(
                         askQuestion(
                                 "Port to connect to the database",
-                                config.database.connector.equalsIgnoreCase("mysql") ? "3306" : "5432"));
+                                config.database.connector.equalsIgnoreCase("mysql") ? "3306" : "5432", false));
         set = true;
       } catch (NumberFormatException e) {
         System.out.println("Invalid Port, Must be a number!");
       }
     }
-    config.database.database = askQuestion("Name of the database to use", "server-essentials");
+    config.database.database = askQuestion("Name of the database to use", "server-essentials", false);
     config.database.username =
-            askQuestion("Username to connect to the database", "serveressentials");
-    if (System.getProperty("DB_PASSWORD").isEmpty()) {
+            askQuestion("Username to connect to the database", "serveressentials", false);
+    if (System.getProperty("DB_PASSWORD") == null || System.getProperty("DB_PASSWORD").isEmpty()) {
     config.database.password =
             askQuestion(
                     "Password for {USER} on the database".replaceAll("\\{USER}", config.database.username),
-                    "");
+                    "", true);
     System.out.println("Setting password as an env variable is suggested. (\"DB_PASSWORD\")");
     } else  {
       config.database.password = "**********";
-      System.out.println("Loaded password from Env Variable");
+      System.out.println("Loaded password from Env Variable (" + System.getProperty("DB_PASSWORD") +")");
     }
     System.out.println();
     System.out.println("- Discord Bot Setup");
-    if (System.getProperty("BOT_TOKEN").isEmpty()) {
-      config.discord.token = askQuestion("Token used by the bot to connect to discord", "");
+    if (System.getProperty("BOT_TOKEN") == null || System.getProperty("BOT_TOKEN").isEmpty()) {
+      config.discord.token = askQuestion("Token used by the bot to connect to discord", "",true);
       System.out.println("Setting token as an env variable is suggested. (\"DB_PASSWORD\")");
     } else  {
       config.discord.token = "**********";
       System.out.println("Loaded token from Env Variable");
     }
     config.discord.verifiedRankID =
-        askQuestion("ID of the rank to give to users upon verification", "");
+        askQuestion("ID of the rank to give to users upon verification", "", false);
     return config;
   }
 
-  public static String askQuestion(String question, String defaultVal) {
-    System.out.print(question + " (" + defaultVal + ") > ");
-    String nextLine = SCANNER.nextLine();
+  public static String askQuestion(String question, String defaultVal, boolean hiddenText) {
+    String nextLine = null;
+    if(hiddenText) {
+      if(System.console() != null) {
+        System.out.println("*** Hidden Input Enabled ***");
+        nextLine = new String(System.console().readPassword(question + " (" + defaultVal + ") > "));
+      } else {
+        System.out.println("*** No Console Detected, Unable to hide input ***");
+        return askQuestion(question,defaultVal,false);
+      }
+    } else {
+      System.out.print(question + " (" + defaultVal + ") > ");
+      nextLine = SCANNER.nextLine();
+    }
     if (nextLine == null || nextLine.isEmpty()) {
       return defaultVal;
     }

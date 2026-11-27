@@ -67,8 +67,8 @@ public class CommandParser {
   private static void addServer() {
     System.out.println();
     System.out.println("- Add a new server");
-    String serverName = ConfigLoader.askQuestion("Name / ID of the server", "server");
-    String serverIP = ConfigLoader.askQuestion("IP of the server", "127.0.0.1");
+    String serverName = ConfigLoader.askQuestion("Name / ID of the server", "server", false);
+    String serverIP = ConfigLoader.askQuestion("IP of the server", "127.0.0.1", false);
     String token = EncryptionUtils.generateRandomString(32);
     String key = EncryptionUtils.generateRandomString(24);
     EndpointSecurity.addServer(serverName, serverIP, token, key);
