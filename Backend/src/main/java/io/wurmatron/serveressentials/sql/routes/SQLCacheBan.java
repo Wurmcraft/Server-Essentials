@@ -9,6 +9,7 @@ import static io.wurmatron.serveressentials.ServerEssentialsRest.GSON;
 import static io.wurmatron.serveressentials.ServerEssentialsRest.LOG;
 
 import io.wurmatron.serveressentials.models.Ban;
+import io.wurmatron.serveressentials.models.BanData;
 import io.wurmatron.serveressentials.sql.SQLCache;
 import io.wurmatron.serveressentials.sql.SQLGenerator;
 import io.wurmatron.serveressentials.sql.cache_holder.CacheBan;
@@ -271,9 +272,29 @@ public class SQLCacheBan extends SQLCache {
    * @param ban instance of the ban to check for updates
    * @return if the ban has been updated or not
    */
-  // TODO Implement
   private static boolean handleBanUpdateCheck(Ban ban) {
-
+    if(ban.ban_type.equalsIgnoreCase("Temporary") || ban.ban_type.equalsIgnoreCase("Temp")) {
+        BanData data = GSON.fromJson(ban.ban_data, BanData.class);
+        if(data != null) {
+          try {
+            long expirationDate = Long.parseLong(ban.timestamp) + data.time;
+            if(System.currentTimeMillis() > expirationDate) {
+              ban.ban_status = false;
+              LOG.info("Ban for uuid '{}' has expired! ({} by {})", ban.uuid, ban.ban_reason, ban.banned_by);
+              return update(ban,new String[] {"ban_status"});
+            }
+          } catch (NumberFormatException e) {
+              LOG.warn("Invalid Timestamp for ban for user '{}' ({})", ban.uuid, ban.timestamp);
+              return false;
+          }
+        } else {
+          // Missing Data, defaulting to Perm
+            LOG.warn("Ban for user '{}' is set as Temp however the time was not set, defaulting to Permanent", ban.uuid);
+          return false;
+        }
+    } else if(ban.ban_type.equalsIgnoreCase("Special")) {
+      // Implement If it ever gets used, but will likely forget this check exists if that ever happens.
+    }
     return false;
   }
 
