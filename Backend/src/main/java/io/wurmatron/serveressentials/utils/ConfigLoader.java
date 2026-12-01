@@ -184,7 +184,7 @@ public class ConfigLoader {
       GeneralConfig generalConfig =
           new GeneralConfig(
               toml.getBoolean("config.general.testing"),
-              Math.toIntExact(toml.getLong("config.general.threads")));
+              Math.toIntExact(toml.getLong("config.general.threads")), Math.toIntExact(toml.getLong("config.general.maxChatBroadcastSize")));
       ServerConfig sererConfig =
           new ServerConfig(
               Math.toIntExact(toml.getLong("config.server.port")),

@@ -132,6 +132,10 @@ public class CommandParser {
 
   private static void broadcast(String[] args) {
     if (args.length > 1) {
+      if(args.length < ServerEssentialsRest.config.general.maxChatBroadcastSize) {
+        System.out.println("broadcast message too long! must be under " +  ServerEssentialsRest.config.general.maxChatBroadcastSize + " characters!");
+        return;
+      }
       String message = Strings.join(Arrays.copyOfRange(args, 1, args.length), " ");
       WebSocketComRoute.sendToAllOthers(
           GSON.toJson(
