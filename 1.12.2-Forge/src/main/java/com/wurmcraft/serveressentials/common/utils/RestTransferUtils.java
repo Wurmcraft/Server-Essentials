@@ -3,8 +3,13 @@ package com.wurmcraft.serveressentials.common.utils;
 import com.wurmcraft.serveressentials.ServerEssentials;
 import com.wurmcraft.serveressentials.api.SECore;
 import com.wurmcraft.serveressentials.api.models.*;
+import com.wurmcraft.serveressentials.common.data.ConfigLoader;
 import com.wurmcraft.serveressentials.common.data.loader.DataLoader;
 import com.wurmcraft.serveressentials.common.data.loader.FileDataLoader;
+
+import java.io.File;
+import java.nio.file.CopyOption;
+import java.nio.file.Files;
 
 public class RestTransferUtils {
 
@@ -49,6 +54,8 @@ public class RestTransferUtils {
               ar.rank);
         }
       }
+    backupModuleFolder("autorank", true);
+    moveFolder(".transfered","autorank","Cache", false);
     ServerEssentials.LOG.info("Transfer of AutoRanks Complete.");
   }
 
@@ -71,6 +78,8 @@ public class RestTransferUtils {
               curr.display_name);
         }
       }
+    backupModuleFolder("currency", true);
+    moveFolder(".transfered","currency","Cache", false);
     ServerEssentials.LOG.info("Transfer of Currency Complete.");
   }
 
@@ -91,6 +100,8 @@ public class RestTransferUtils {
               donator.uuid);
         }
       }
+    backupModuleFolder("donator", true);
+    moveFolder(".transfered","donator","Cache", false);
     ServerEssentials.LOG.info("Transfer of Donators Complete.");
   }
 
@@ -114,6 +125,8 @@ public class RestTransferUtils {
               entry.seller_uuid);
         }
       }
+    backupModuleFolder("market", true);
+    moveFolder(".transfered","market","Cache", false);
     ServerEssentials.LOG.info("Transfer of Market Entries Complete.");
   }
 
@@ -133,6 +146,8 @@ public class RestTransferUtils {
               rank.name);
         }
       }
+    backupModuleFolder("rank", true);
+    moveFolder(".transfered","rank","Cache", false);
     ServerEssentials.LOG.info("Transfer of Ranks Complete.");
   }
 
@@ -153,6 +168,28 @@ public class RestTransferUtils {
               account.uuid);
         }
       }
+    backupModuleFolder("account", false);
+    moveFolder(".transfered","account","Cache", false);
     ServerEssentials.LOG.info("Transfer of Accounts Complete.");
+  }
+
+  private static void moveFolder(String baseFolder, String name,String nDir, boolean deleteOld) {
+    File dir = new File(ConfigLoader.SAVE_DIR + File.separator + baseFolder + File.separator + name);
+    File newDir = new File(ConfigLoader.SAVE_DIR + File.separator + nDir + File.separator + name);
+    try {
+      newDir.mkdirs();
+      for(File d : dir.listFiles()) {
+        Files.move(d.toPath(), new File(newDir + File.separator + d.getName()).toPath());
+        if(deleteOld)
+          d.delete();
+      }
+    } catch (Exception e) {
+    }
+    if(deleteOld)
+      dir.delete();
+  }
+
+  private static void backupModuleFolder(String name, boolean deleteOld) {
+    moveFolder(FileDataLoader.SAVE_FOLDER, name,".transfered", deleteOld);
   }
 }

@@ -96,8 +96,10 @@ public class ServerEssentials {
         Method method = instance.getClass().getDeclaredMethod(m.setupMethod());
         method.invoke(instance);
       } catch (NoSuchMethodException f) {
+        f.printStackTrace();
         LOG.warn("Failed to load module '{}' ({})", module, f.getMessage());
       } catch (InvocationTargetException | IllegalAccessException g) {
+        g.printStackTrace();
         LOG.warn("Failed to initialize module '{}' ({})", module, g.getMessage());
       }
     }

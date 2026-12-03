@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
+import java.util.Properties;
 import java.util.Scanner;
 import me.grison.jtoml.impl.Toml;
 
@@ -35,12 +36,13 @@ public class ConfigLoader {
       config = readConfigFromTOML(toml);
       if (config != null) {
         LOG.info("Loaded Config file '{}'", configFile.getAbsolutePath());
-        if(System.getProperty("DB_PASSWORD") != null &&!System.getProperty("DB_PASSWORD").isEmpty()) {
-          config.database.password = System.getProperty("DB_PASSWORD");
+        Properties t = System.getProperties();
+        if(System.getenv("DB_PASSWORD") != null &&!System.getenv("DB_PASSWORD").isEmpty()) {
+          config.database.password = System.getenv("DB_PASSWORD");
           LOG.info("Loaded database password from Env Variable (Config is ignored)");
         }
-        if(System.getProperty("BOT_TOKEN") != null &&!System.getProperty("BOT_TOKEN").isEmpty()) {
-          config.database.password = System.getProperty("BOT_TOKEN");
+        if(System.getenv("BOT_TOKEN") != null &&!System.getenv("BOT_TOKEN").isEmpty()) {
+          config.database.password = System.getenv("BOT_TOKEN");
           LOG.info("Loaded discord bot token from Env Variable (Config is ignored)");
         }
         return config;

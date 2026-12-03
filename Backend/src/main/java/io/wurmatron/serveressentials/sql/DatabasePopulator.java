@@ -118,6 +118,7 @@ public class DatabasePopulator {
       }
     } catch (Exception e) {
       LOG.debug("Failed to check if table exists ' {}' ({})", tableName, e.getLocalizedMessage());
+      return false;
     }
     return true;
   }
